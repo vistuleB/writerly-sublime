@@ -9,7 +9,7 @@ import traceback
 import sublime
 import sublime_plugin
 
-from .lib import diagnostics, handles, files
+from .lib import diagnostics, handles, files, server
 
 
 KEY = "writerly.errors"
@@ -52,6 +52,11 @@ def schedule(view, delay=180):
     if not enabled(view):
         if key in _reports or key in _pending:
             clear(view)
+        return
+    if server.buffer(view):
+        _local.pop(key, None)
+        _pending.pop(key, None)
+        render(view)
         return
     version = view.change_count()
     if key in _local and _local[key][0] == version:
@@ -105,13 +110,15 @@ def render(view):
         view.erase_status(KEY)
         _reports.pop(key, None)
         return
-    errors = list(_local.get(key, (None, ()))[1])
+    remote = server.buffer(view)
+    errors = [] if remote else list(_local.get(key, (None, ()))[1])
     warnings = []
     report = _links.get(key)
     if report:
-        errors.extend(report.errors)
-        if view.settings().get("writerly_unused_handle_warnings", True):
-            warnings.extend(report.unused)
+        if not remote:
+            errors.extend(report.errors)
+            if view.settings().get("writerly_unused_handle_warnings", True):
+                warnings.extend(report.unused)
         if view.settings().get("writerly_missing_file_warnings", True):
             warnings.extend(report.missing)
     problems = sorted(errors + warnings)
@@ -172,8 +179,11 @@ def reindex(window, refresh=False, jump=None):
                     and view.sel()[0].b == point and window.active_view() == view):
                 navigate(view, point, usages)
 
-    def analyze(folders, snapshots, scan, views):
+    def analyze(folders, snapshots, scan, views, assets_only):
         try:
+            if state.index.assets_only != assets_only:
+                state.index = handles.Index(assets_only=assets_only)
+                scan = True
             results = state.index.update(folders, snapshots, scan)
             catalog = files.Catalog(state.index)
         except Exception:
@@ -202,7 +212,8 @@ def reindex(window, refresh=False, jump=None):
             _windows.pop(wid, None)
             return
         state.snapshots = snapshots
-        _index_worker.submit(analyze, tuple(window.folders()), snapshots, state.refresh, views)
+        assets_only = all(server.buffer(view) for view, _, _ in views)
+        _index_worker.submit(analyze, tuple(window.folders()), snapshots, state.refresh, views, assets_only)
         state.refresh = False
 
     sublime.set_timeout(snapshot, 0 if jump else 180)
@@ -256,6 +267,13 @@ def navigate(view, point, usages):
 class WriterlyGotoHandleCommand(sublime_plugin.TextCommand):
     def run(self, edit, usages=False):
         view = self.view
+        if view.sel() and server.buffer(view):
+            point = view.sel()[0].b
+            if not usages and any(site.kind == "def" and site.start <= point <= site.end
+                                  for site in handles.sites(view.file_name(), view.substr(sublime.Region(0, view.size())))):
+                usages = True
+            view.run_command("lsp_symbol_references" if usages else "lsp_symbol_definition")
+            return
         if view.sel():
             reindex(view.window(), refresh=True,
                     jump=(view, view.change_count(), view.sel()[0].b, usages))
@@ -274,6 +292,32 @@ def plugin_loaded():
         for view in window.views():
             schedule(view)
         reindex(window, refresh=True)
+
+
+class WriterlyServerListener(sublime_plugin.ViewEventListener):
+    @classmethod
+    def is_applicable(cls, settings):
+        return (settings.get("syntax") or "").endswith("Writerly.sublime-syntax")
+
+    def __init__(self, view):
+        super().__init__(view)
+        self.active = False
+        view.settings().add_on_change("writerly.lsp", self.sync)
+        self.sync()
+
+    def sync(self):
+        active = bool(server.buffer(self.view))
+        if active != self.active:
+            self.active = active
+            sublime.set_timeout(self.refresh)
+
+    def refresh(self):
+        if self.view.is_valid():
+            schedule(self.view, 0)
+            reindex(self.view.window())
+
+    def on_close(self):
+        self.view.settings().clear_on_change("writerly.lsp")
 
 
 class WriterlyDiagnosticsListener(sublime_plugin.EventListener):
@@ -337,7 +381,13 @@ class WriterlyGotoErrorCommand(sublime_plugin.TextCommand):
             schedule(view, 0)
             sublime.status_message("Writerly is checking this file")
             return
-        problems = report[2] if errors_only else report[1]
+        problems = list(report[2] if errors_only else report[1])
+        remote = server.buffer(view)
+        if remote and remote.has_latest_diagnostics():
+            for item, region in remote.diagnostics:
+                if item.get("severity", 1) <= (1 if errors_only else 2):
+                    problems.append(diagnostics.Problem(region.begin(), region.end(), item["message"]))
+            problems.sort()
         if not problems:
             label = "errors" if errors_only else "problems"
             sublime.status_message("No Writerly {} in this file".format(label))

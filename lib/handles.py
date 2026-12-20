@@ -53,13 +53,13 @@ def inline(line):
             floor = closer + 4
 
 
-def indexed_file(path, stamp, text):
+def indexed_file(path, stamp, text, assets_only=False):
     tags = set()
-    entries = tuple(sites(path, text, tags))
+    entries = tuple(sites(path, text, tags, assets_only))
     return stamp, entries, frozenset(tags)
 
 
-def sites(path, text, tags=None):
+def sites(path, text, tags=None, assets_only=False):
     lines = text.split("\n")
     kinds = {}
     recover(lines, kinds)
@@ -82,7 +82,7 @@ def sites(path, text, tags=None):
         preview = content[:140]
         if kind == "attribute":
             match = ATTRIBUTE_HANDLE.match(content)
-            if match and valid_handle(match[1]):
+            if not assets_only and match and valid_handle(match[1]):
                 yield Site(path, row, start + match.start(1), start + match.end(1),
                            match[1], "def", preview)
             key, _, value = content.partition("=")
@@ -92,10 +92,10 @@ def sites(path, text, tags=None):
                     and not SCHEME.match(value)):
                 pos = start + content.index(value, len(key)+1)
                 yield Site(path, row, pos, pos+len(value), value, "asset", preview)
-        elif kind in (None, "code") and not comment and "##<<" in line:
+        elif not assets_only and kind in (None, "code") and not comment and "##<<" in line:
             for pos, name in inline(content):
                 yield Site(path, row, start+pos, start+pos+len(name), name, "def", preview)
-        if kind == "code":
+        if assets_only or kind == "code":
             continue
         for marker in re.finditer(">>", content):
             if escaped(content, marker.start()):
@@ -137,7 +137,8 @@ def distance(root, directory):
 
 class Index:
     """One serial worker owns the cache. Publish only immutable results."""
-    def __init__(self):
+    def __init__(self, assets_only=False):
+        self.assets_only = assets_only
         self.files = {}
         self.assets = defaultdict(list)
         self.directories = defaultdict(list)
@@ -169,7 +170,7 @@ class Index:
                 stamp = (stat.st_mtime_ns, stat.st_size)
                 if self.files.get(path, (None,))[0] != stamp:
                     with open(path, encoding="utf-8-sig") as stream:
-                        self.files[path] = indexed_file(path, stamp, stream.read())
+                        self.files[path] = indexed_file(path, stamp, stream.read(), self.assets_only)
             except (OSError, UnicodeError):
                 self.files.pop(path, None)
         for path in self.files.keys() - paths:
@@ -208,7 +209,7 @@ class Index:
                     self.symbols[key].pop(path, None)
                     if not self.symbols[key]:
                         del self.symbols[key]
-            self.files[path] = indexed_file(path, stamp, text)
+            self.files[path] = indexed_file(path, stamp, text, self.assets_only)
             self.add(path)
         return {path: self.report(path) for path in buffers}
 

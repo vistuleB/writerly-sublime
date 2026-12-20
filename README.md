@@ -6,7 +6,12 @@ Write and navigate [Writerly](https://github.com/vistuleB/writerly) documents in
 
 Download **[Writerly.sublime-package](https://github.com/vistuleB/writerly-sublime/releases/latest/download/Writerly.sublime-package)**. In Sublime Text, choose **Preferences → Browse Packages**, go up one directory, and put the file in **Installed Packages**. Use only one installation at a time. If you use a source checkout instead, name its folder `Writerly` under **Packages**.
 
-The release uses the built-in Python validator. No compiler, additional package or external parser is required.
+Writerly works out of the box with its built-in Python validator. For shared
+language-server support, install **LSP** (2.16 or newer) via Package Control
+and restart Sublime. The first time a Writerly file opens, the client downloads
+the matching [Writerly server](https://github.com/vistuleB/writerly-lsp/releases/tag/v0.1.0)
+from GitHub and verifies its SHA-256 before launch. It checks the local cache
+on subsequent starts. Your source files stay on your machine.
 
 ## Try it
 
@@ -195,3 +200,27 @@ python3 ../writerly/conformance/run.py tests/conformance.sha256 python3 -B tests
 
 This checks the Python fallback and also exercises the native helper when
 built. See `../writerly/conformance/README.md` for the corpus format and pin.
+
+## Language server
+
+With LSP installed the server handles diagnostics, handle completion, navigation
+and rename. File operations, missing-file warnings, tag and path completion and
+document trees remain local. Set `"enabled": false` in the Writerly settings
+and restart Sublime to use the built-in providers. An existing manual
+`writerly-lsp` client configuration takes precedence over automatic installation.
+
+The initial release supports macOS and Linux on Intel/AMD x86-64 and ARM64,
+and Windows on x86-64. If no server session is available, the built-in
+providers remain active.
+
+Server-assisted handle renames follow the LSP package's `refactoring_auto_save`
+policy. Its default is `never`, so review and save modified buffers after a rename.
+The built-in saved/unsaved behavior described above applies in native mode.
+
+To check the live integration on macOS with this source checkout, run the
+following in Sublime's console. It opens a temporary project and checks the
+server session and native fallback without changing global client settings.
+
+```python
+import runpy, os; runpy.run_path(os.path.join(sublime.packages_path(), "Writerly", "tests", "check_lsp.py"))["run"]()
+```

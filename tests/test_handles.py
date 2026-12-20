@@ -25,6 +25,15 @@ class HandleTests(unittest.TestCase):
     def update(self, buffers, refresh=False):
         return self.index.update((str(self.root),), buffers, refresh)
 
+    def test_assets_only(self):
+        index = Index(assets_only=True)
+        text = "|> Image\n    handle=x\n    src=missing.svg\n    >>y x##<<"
+        path = self.write("image.wly", text)
+        report = index.update((str(self.root),), {path: (1, text)})[path]
+        self.assertEqual(index.files[path][2], {"Image"})
+        self.assertFalse(index.symbols or report.errors or report.links or report.unused)
+        self.assertEqual(len(report.missing), 1)
+
     def test_tokens(self):
         text = ("🙂 ##名#abc##<<value>>##two##<< >>á. \\>>skip \\\\>>yes\n"
                 "!! >>inactive\n|> Section\n    !! handle=hidden\n    handle=foo <<value>>\n"

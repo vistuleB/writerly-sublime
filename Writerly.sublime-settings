@@ -1,4 +1,7 @@
 {
+    "selector": "source.writerly",
+    "enabled": true,
+    "command": ["writerly-lsp"],
     "writerly_diagnostics": true,
     "writerly_unused_handle_warnings": true,
     "writerly_missing_file_warnings": true,

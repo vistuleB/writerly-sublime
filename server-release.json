@@ -1,0 +1,10 @@
+{
+  "sha256": {
+    "writerly-lsp-darwin-amd64": "afab641213e6d51e6357b08ddcd2aac002866c23501159c15cc3b91980a5f904",
+    "writerly-lsp-darwin-arm64": "b1eb62910d79c990902944f107080723f5ea61991b57ad767a8123cb35bfc74c",
+    "writerly-lsp-linux-amd64": "1bcddfcddb81827ee10c8d2b38bd51225d1a525887d67fc7efcf70c80c3a9f3e",
+    "writerly-lsp-linux-arm64": "3a9bc8f52805d6c1cbdf09abd2bee911e5e17878b3acec60faedeed6173955b3",
+    "writerly-lsp-windows-amd64.exe": "ef2ac576ffcfe4407fac6549bea5284d5cca81793dc1efa73019c8f71b8ff369"
+  },
+  "version": "v0.1.0"
+}

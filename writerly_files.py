@@ -13,7 +13,7 @@ import traceback
 import sublime
 import sublime_plugin
 
-from .lib import files, handles
+from .lib import files, handles, server
 
 _worker = ThreadPoolExecutor(max_workers=1)
 _suggestions = ThreadPoolExecutor(max_workers=1)
@@ -205,6 +205,9 @@ class WriterlyFileCommand(sublime_plugin.TextCommand):
         if action == "symbol":
             site = next((s for s in files.sites(path, contents(view))
                          if s.kind != "asset" and s.start <= point <= s.end), None)
+            if site and server.buffer(view):
+                view.run_command("lsp_symbol_rename")
+                return
             if site:
                 action, value = "handle", site.name
             else:
@@ -449,11 +452,13 @@ class WriterlyFilesListener(sublime_plugin.EventListener):
         empty = ([], flags)
         if not locations or not view.window():
             return empty
+        context = completion_at(view, locations[0])
+        if context and context[0] == "handle" and server.buffer(view):
+            return None
         cat = files.catalogs.get(view.window().id())
         path = view.file_name()
         if not cat or path not in cat.roots:
             return empty
-        context = completion_at(view, locations[0])
         if not context:
             return empty
         kind, typed = context
