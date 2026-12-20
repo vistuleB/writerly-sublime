@@ -1,0 +1,16 @@
+{
+    "writerly_diagnostics": true,
+    "writerly_unused_handle_warnings": true,
+    "writerly_missing_file_warnings": true,
+    "tab_size": 4,
+    "translate_tabs_to_spaces": true,
+    "detect_indentation": false,
+    "auto_indent": true,
+    "smart_indent": true,
+    "trim_trailing_white_space_on_save": "none",
+    "trim_automatic_white_space": false,
+    "writerly_template_files_directory": "",
+    "auto_complete_triggers": [],
+    "auto_complete_selector": "meta.writerly.tag, variable.other.reference.writerly",
+    "auto_complete_use_index": false
+}

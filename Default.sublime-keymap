@@ -1,0 +1,26 @@
+[
+    // Optional editor bindings. Copy selected lines into your user keymap and remove //.
+    // {"keys": ["tab"], "command": "writerly_indent", "context": [{"key": "selector", "operand": "source.writerly"}, {"key": "setting.is_widget", "operator": "not_equal", "operand": true}, {"key": "overlay_visible", "operand": false}, {"key": "has_next_field", "operand": false}, {"key": "auto_complete_visible", "operand": false}]},
+    // {"keys": ["shift+tab"], "command": "writerly_unindent", "context": [{"key": "selector", "operand": "source.writerly"}, {"key": "setting.is_widget", "operator": "not_equal", "operand": true}, {"key": "overlay_visible", "operand": false}, {"key": "has_prev_field", "operand": false}]},
+    // {"keys": ["f8"], "command": "writerly_goto_error", "args": {"backward": false}, "context": [{"key": "selector", "operand": "source.writerly"}, {"key": "setting.is_widget", "operator": "not_equal", "operand": true}]},
+    // {"keys": ["shift+f8"], "command": "writerly_goto_error", "args": {"backward": true}, "context": [{"key": "selector", "operand": "source.writerly"}, {"key": "setting.is_widget", "operator": "not_equal", "operand": true}]},
+    // {"command": "writerly_goto_handle", "args": {"usages": false}, "keys": ["f12"], "context": [{"key": "selector", "operand": "source.writerly"}, {"key": "setting.is_widget", "operator": "not_equal", "operand": true}]},
+    // {"command": "writerly_goto_handle", "args": {"usages": true}, "keys": ["shift+f12"], "context": [{"key": "selector", "operand": "source.writerly"}, {"key": "setting.is_widget", "operator": "not_equal", "operand": true}]},
+    // {"command": "writerly_file", "args": {"action": "default"}, "keys": ["super+shift+o"], "context": [{"key": "selector", "operand": "source.writerly"}, {"key": "setting.is_widget", "operator": "not_equal", "operand": true}]},
+    // {"command": "writerly_file", "args": {"action": "symbol"}, "keys": ["f2"], "context": [{"key": "selector", "operand": "source.writerly"}, {"key": "setting.is_widget", "operator": "not_equal", "operand": true}]},
+    // These bindings apply only in the Writerly tree panel.
+    {"keys": ["up"], "command": "writerly_tree_navigate", "args": {"action": "up"}, "context": [{"key": "setting.writerly_tree", "operand": true}]},
+    {"keys": ["down"], "command": "writerly_tree_navigate", "args": {"action": "down"}, "context": [{"key": "setting.writerly_tree", "operand": true}]},
+    {"keys": ["super+up"], "command": "writerly_tree_navigate", "args": {"action": "first"}, "context": [{"key": "setting.writerly_tree", "operand": true}]},
+    {"keys": ["super+down"], "command": "writerly_tree_navigate", "args": {"action": "last"}, "context": [{"key": "setting.writerly_tree", "operand": true}]},
+    {"keys": ["left"], "command": "writerly_tree_navigate", "args": {"action": "parent"}, "context": [{"key": "setting.writerly_tree", "operand": true}]},
+    {"keys": ["right"], "command": "writerly_tree_navigate", "args": {"action": "child"}, "context": [{"key": "setting.writerly_tree", "operand": true}]},
+    {"keys": ["alt+left"], "command": "writerly_tree_navigate", "args": {"action": "previous"}, "context": [{"key": "setting.writerly_tree", "operand": true}]},
+    {"keys": ["alt+up"], "command": "writerly_tree_navigate", "args": {"action": "previous"}, "context": [{"key": "setting.writerly_tree", "operand": true}]},
+    {"keys": ["alt+right"], "command": "writerly_tree_navigate", "args": {"action": "next"}, "context": [{"key": "setting.writerly_tree", "operand": true}]},
+    {"keys": ["alt+down"], "command": "writerly_tree_navigate", "args": {"action": "next"}, "context": [{"key": "setting.writerly_tree", "operand": true}]},
+    {"keys": ["enter"], "command": "writerly_tree_navigate", "args": {"action": "open"}, "context": [{"key": "setting.writerly_tree", "operand": true}]},
+    {"keys": ["super+enter"], "command": "writerly_tree_navigate", "args": {"action": "open"}, "context": [{"key": "setting.writerly_tree", "operand": true}]},
+    {"keys": ["shift+enter"], "command": "writerly_tree_navigate", "args": {"action": "close"}, "context": [{"key": "setting.writerly_tree", "operand": true}]},
+    {"keys": ["tab"], "command": "writerly_tree_navigate", "args": {"action": "mode"}, "context": [{"key": "setting.writerly_tree", "operand": true}]}
+]

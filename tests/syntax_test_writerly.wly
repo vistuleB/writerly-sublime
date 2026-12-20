@@ -1,0 +1,9 @@
+!! SYNTAX TEST "Packages/Writerly/Writerly.sublime-syntax"
+|> Chapter
+    title=Title
+!!  ^ entity.other.attribute-name
+!!        ^ string.unquoted
+    $\alpha$
+!!    ^ meta.math.inline
+|> Chapter
+!! ^ entity.name.tag

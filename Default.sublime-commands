@@ -1,0 +1,23 @@
+[
+    {"caption": "Writerly: Next Error", "command": "writerly_goto_error"},
+    {"caption": "Writerly: Previous Error", "command": "writerly_goto_error", "args": {"backward": true}},
+    {"caption": "Writerly: Next Warning", "command": "writerly_goto_error", "args": {"warnings_only": true}},
+    {"command": "writerly_goto_handle", "args": {"usages": false}, "caption": "Writerly: Go to Handle"},
+    {"command": "writerly_goto_handle", "args": {"usages": true}, "caption": "Writerly: Go to Handle Usage"},
+    {"command": "writerly_refresh_index", "caption": "Writerly: Refresh Index"},
+    {"command": "writerly_file", "args": {"action": "default"}, "caption": "Writerly: Open File Under Cursor With Default"},
+    {"command": "writerly_file", "args": {"action": "text"}, "caption": "Writerly: Open File Under Cursor With Sublime"},
+    {"command": "writerly_file", "args": {"action": "image"}, "caption": "Writerly: Open File Under Cursor as Image"},
+    {"command": "writerly_file", "args": {"action": "current"}, "caption": "Writerly: Open Current File With Default"},
+    {"command": "writerly_file", "args": {"action": "rename"}, "caption": "Writerly: Rename File Under Cursor"},
+    {"command": "writerly_file", "args": {"action": "move"}, "caption": "Writerly: Move File Under Cursor"},
+    {"command": "writerly_file", "args": {"action": "create"}, "caption": "Writerly: Create File From Template"},
+    {"command": "writerly_file", "args": {"action": "symbol"}, "caption": "Writerly: Rename Symbol"},
+    {"caption": "Writerly: Inspect Document Tree", "command": "writerly_document_tree", "args": {"toggle": false}},
+    {"caption": "Writerly: Toggle Document Tree", "command": "writerly_document_tree", "args": {"toggle": true}},
+    {"caption": "Writerly: Restart Extension", "command": "writerly_restart"},
+    {"caption": "Writerly: Settings", "command": "edit_settings", "args": {"base_file": "${packages}/Writerly/Writerly.sublime-settings", "default": "{\n\t$0\n}\n"}},
+    {"caption": "Writerly: Key Bindings", "command": "edit_settings", "args": {"base_file": "${packages}/Writerly/Default.sublime-keymap", "user_file": "${packages}/User/Default ($platform).sublime-keymap", "default": "[\n\t$0\n]\n"}},
+    {"caption": "Writerly: Indent Lines", "command": "writerly_indent"},
+    {"caption": "Writerly: Unindent Lines", "command": "writerly_unindent"}
+]

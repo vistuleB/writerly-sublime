@@ -1,0 +1,115 @@
+%YAML 1.2
+---
+name: Writerly
+file_extensions: [wly]
+scope: source.writerly
+version: 2
+
+variables:
+  key: '[A-Za-z_][-A-Za-z0-9._:]*'
+  tag: '[A-Za-z_:][-A-Za-z0-9._:]*'
+  handle: "[\\p{L}\\p{N}\\p{M}_.:'^-]*[\\p{L}\\p{N}\\p{M}_'^]"
+  decorators: "(?:#[\\p{L}\\p{N}\\p{M}_:'-]+)*"
+  value_end: '(?<!\\)(?:\\\\)*>>##'
+
+contexts:
+  main:
+    - include: comments
+    - match: '^( *)(\|>)[ \t]*({{tag}})?([^\n]*)'
+      scope: meta.writerly.tag
+      captures:
+        2: punctuation.definition.tag.writerly
+        3: entity.name.tag.writerly
+        4: meta.tag.trailing.writerly
+      push: attributes
+    - match: '^( *)(```)(.*)$'
+      captures:
+        2: punctuation.definition.fence.begin.writerly
+        3: constant.other.language.writerly
+      push: fence
+    - match: '^ *(\\)(?=\\*(?:\s|\|>|!!|```))'
+      captures:
+        1: constant.character.escape.writerly
+    - include: definitions
+    - include: references
+    - include: math
+
+  comments:
+    - match: '^ *(!!).*'
+      scope: comment.line.double-exclamation.writerly
+      captures:
+        1: punctuation.definition.comment.writerly
+
+  # The tag's indentation is capture 1. Blank lines end this context too.
+  attributes:
+    - match: '^(?!\1    (?:!!|{{key}}=))'
+      pop: 1
+    - include: comments
+    - match: '^ *({{key}})(=)'
+      captures:
+        1: entity.other.attribute-name.writerly
+        2: punctuation.separator.key-value.writerly
+      push: attribute-value
+
+  attribute-value:
+    - meta_content_scope: string.unquoted.attribute-value.writerly
+    - match: '$'
+      pop: 1
+    - include: references
+    - include: math
+
+  fence:
+    - meta_content_scope: markup.raw.block.writerly
+    - match: '^\1(```)[ \t]*$'
+      captures:
+        1: punctuation.definition.fence.end.writerly
+      pop: 1
+    - include: definitions
+
+  definitions:
+    - match: '(##|^|(?<=[ {(\[])|(?<=>>##))({{handle}})({{decorators}})(##<<)'
+      captures:
+        1: punctuation.definition.handle.writerly
+        2: entity.name.function.handle.writerly
+        3: constant.language.decorator.writerly
+        4: punctuation.definition.handle.writerly
+      push: after-definition
+
+  after-definition:
+    - match: '(?=[^\n]*{{value_end}})'
+      set: definition-value
+    - match: ''
+      pop: 1
+
+  definition-value:
+    - meta_content_scope: string.unquoted.handle-value.writerly
+    - match: '{{value_end}}'
+      scope: punctuation.definition.handle.writerly
+      pop: 1
+    - match: '$'
+      pop: 1
+
+  references:
+    - match: '(?<!\\)(?:\\\\)*(>>)(?!##)({{handle}})'
+      captures:
+        1: punctuation.definition.reference.writerly
+        2: variable.other.reference.writerly
+
+  math:
+    - match: '^ *(\$\$)[ \t]*$'
+      captures:
+        1: punctuation.definition.string.begin.writerly
+      embed: scope:text.tex.latex#math-content
+      embed_scope: meta.math.block.writerly markup.math.block text.tex.latex
+      escape: '^ *(\$\$)[ \t]*$|(?=^ *(?:\|>|!!|```))'
+      escape_captures:
+        1: punctuation.definition.string.end.writerly
+    - match: '\\\\|\\\$'
+      scope: constant.character.escape.writerly
+    - match: '\$(?=[^\n]*\$)'
+      scope: punctuation.definition.string.begin.writerly
+      embed: scope:text.tex.latex#math-content
+      embed_scope: meta.math.inline.writerly markup.math.inline text.tex.latex
+      escape: '(?<!\\)(?:\\\\)*(\$)|$'
+      escape_captures:
+        1: punctuation.definition.string.end.writerly
