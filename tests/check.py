@@ -129,6 +129,32 @@ def check():
             view.run_command("undo")
             if view.substr(sublime.Region(0, view.size())) != text:
                 results.append(("indent undo", text))
+        # Exercise the palette entries against a mixed diagnostic report.
+        import json
+        from Writerly import writerly_diagnostics as plugin
+        commands = json.loads(sublime.load_resource("Packages/Writerly/Default.sublime-commands"))
+        nav = {item["caption"].split(": ")[1]: item.get("args", {}) for item in commands
+               if item["command"] == "writerly_goto_error"}
+        assert set(nav) == {"Next Problem", "Previous Problem", "Next Error"}
+        put("0w0e0w0e")
+        issues = [plugin.diagnostics.Problem(n, n+1, "test") for n in (1, 3, 5, 7)]
+        view.sel().clear()
+        view.sel().add(sublime.Region(0))
+        try:
+            plugin._reports[view.id()] = (view.change_count(), issues, issues[1::2])
+            for name, expected in [("Next Problem", 1), ("Previous Problem", 7),
+                                   ("Next Problem", 1), ("Next Error", 3),
+                                   ("Next Error", 7), ("Next Error", 3)]:
+                view.run_command("writerly_goto_error", nav[name])
+                view.hide_popup()
+                if view.sel()[0].begin() != expected:
+                    results.append((name, expected, view.sel()[0].begin()))
+            plugin._reports[view.id()] = (view.change_count(), issues[::2], [])
+            view.run_command("writerly_goto_error", nav["Next Error"])
+            if view.sel()[0].begin() != 3:
+                results.append(("Next Error moved on warnings only",))
+        finally:
+            plugin._reports.pop(view.id(), None)
         yield results
     finally:
         window.destroy_output_panel(panel)

@@ -115,7 +115,7 @@ def render(view):
         if view.settings().get("writerly_missing_file_warnings", True):
             warnings.extend(report.missing)
     problems = sorted(errors + warnings)
-    result = (version, problems, sorted(warnings))
+    result = (version, problems, sorted(errors))
     if _reports.get(key) == result:
         return
     _reports[key] = result
@@ -329,20 +329,17 @@ class WriterlyDiagnosticsListener(sublime_plugin.EventListener):
 
 
 class WriterlyGotoErrorCommand(sublime_plugin.TextCommand):
-    def run(self, edit, backward=False, warnings_only=False):
+    # Keep existing F8 bindings navigating all problems by default.
+    def run(self, edit, backward=False, errors_only=False):
         view = self.view
         report = _reports.get(view.id())
         if not report or report[0] != view.change_count():
             schedule(view, 0)
             sublime.status_message("Writerly is checking this file")
             return
-        if warnings_only and view.file_name() and view.id() not in _links:
-            reindex(view.window())
-            sublime.status_message("Writerly is checking this file")
-            return
-        problems = report[2] if warnings_only else report[1]
+        problems = report[2] if errors_only else report[1]
         if not problems:
-            label = "warnings" if warnings_only else "problems"
+            label = "errors" if errors_only else "problems"
             sublime.status_message("No Writerly {} in this file".format(label))
             return
         point = view.sel()[0].begin()
@@ -355,7 +352,7 @@ class WriterlyGotoErrorCommand(sublime_plugin.TextCommand):
         view.show(target.start, animate=False)
         show_problem(view, target, target.start)
 
-    def is_enabled(self, backward=False, warnings_only=False):
+    def is_enabled(self, backward=False, errors_only=False):
         return bool(enabled(self.view))
 
 

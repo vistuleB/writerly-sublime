@@ -1,7 +1,7 @@
 [
-    {"caption": "Writerly: Next Error", "command": "writerly_goto_error"},
-    {"caption": "Writerly: Previous Error", "command": "writerly_goto_error", "args": {"backward": true}},
-    {"caption": "Writerly: Next Warning", "command": "writerly_goto_error", "args": {"warnings_only": true}},
+    {"caption": "Writerly: Next Problem", "command": "writerly_goto_error"},
+    {"caption": "Writerly: Previous Problem", "command": "writerly_goto_error", "args": {"backward": true}},
+    {"caption": "Writerly: Next Error", "command": "writerly_goto_error", "args": {"errors_only": true}},
     {"command": "writerly_goto_handle", "args": {"usages": false}, "caption": "Writerly: Go to Handle"},
     {"command": "writerly_goto_handle", "args": {"usages": true}, "caption": "Writerly: Go to Handle Usage"},
     {"command": "writerly_refresh_index", "caption": "Writerly: Refresh Index"},

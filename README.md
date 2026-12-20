@@ -37,9 +37,9 @@ Search for **Writerly** in the Command Palette. **Writerly: Settings** and **Wri
 | Find usages | Shift+F12 | `writerly_goto_handle` | `{"usages": true}` |
 | Rename symbol | F2 | `writerly_file` | `{"action": "symbol"}` |
 | Open referenced file externally | Cmd+Shift+O | `writerly_file` | `{"action": "default"}` |
-| Next issue | F8 | `writerly_goto_error` | — |
-| Previous issue | Shift+F8 | `writerly_goto_error` | `{"backward": true}` |
-| Next warning | — | `writerly_goto_error` | `{"warnings_only": true}` |
+| Next Problem | F8 | `writerly_goto_error` | — |
+| Previous Problem | Shift+F8 | `writerly_goto_error` | `{"backward": true}` |
+| Next Error | — | `writerly_goto_error` | `{"errors_only": true}` |
 | Indent or unindent lines | Tab or Shift+Tab | `writerly_indent` or `writerly_unindent` | — |
 | Inspect or toggle the tree | — | `writerly_document_tree` | `{"toggle": false}` or `{"toggle": true}` |
 | Refresh index | — | `writerly_refresh_index` | — |
@@ -82,10 +82,12 @@ automatic word suggestions.
 ## Diagnostics
 
 Open a Writerly buffer and pause typing for 180 ms. Red underlines and gutter
-markers identify problems. Hover for details or press **F8** / **Shift+F8**
-to visit the next / previous error in this file. The command palette offers
-**Writerly: Next Error** and **Writerly: Previous Error**. Use **Writerly: Next Warning** to skip errors
-and wrap to the first warning in the current file. To disable checks,
+markers identify errors. Hover for details. **Writerly: Next Problem** (F8)
+and **Writerly: Previous Problem** (Shift+F8) visit errors and warnings in
+document order. **Writerly: Next Error** skips warnings. All three commands
+wrap around within the current file. The suggested F8 bindings are opt-in.
+
+To disable checks,
 set `writerly_diagnostics` to `false` in your user settings for Writerly.
 
 A background worker checks the current buffer. Source installations with the optional Tree-sitter helper pass a snapshot to the local parser over stdin.
