@@ -490,7 +490,7 @@ def completion_at(view, pos):
     start = view.line(pos).a
     prefix = view.substr(sublime.Region(start, pos))
     context = files.completion_context(prefix)
-    if not context or view.match_selector(max(start, pos - 1), "comment, markup.raw.block.writerly"):
+    if not context or view.match_selector(max(start, pos - 1), "comment, markup.raw.block.writerly, constant.other.language.writerly"):
         return None
     kind, typed = context
     if kind == "tag" and not view.match_selector(

@@ -74,7 +74,7 @@ def sites(path, text, tags=None):
                 if TAG.fullmatch(name):
                     tags.add(name)
             continue
-        if kind == "closing" or not ("=" in line or ">>" in line or "##<<" in line):
+        if kind in ("opening", "closing") or not ("=" in line or ">>" in line or "##<<" in line):
             continue
         content = line.lstrip(" ")
         start = base + len(line) - len(content)

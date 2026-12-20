@@ -184,3 +184,14 @@ paste this in the Sublime console:
 ```python
 import runpy, os; runpy.run_path(os.path.join(sublime.packages_path(), "Writerly", "tests", "check.py"))["run"]()
 ```
+
+## Shared syntax cases
+
+Check out the Gleam `writerly` repository alongside this repository and run
+
+```sh
+python3 ../writerly/conformance/run.py tests/conformance.sha256 python3 -B tests/conformance.py
+```
+
+This checks the Python fallback and also exercises the native helper when
+built. See `../writerly/conformance/README.md` for the corpus format and pin.

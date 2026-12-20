@@ -98,6 +98,8 @@ def recover(lines, kinds=None):
         if not content:
             if fence is None:
                 attributes = False
+            elif kinds is not None:
+                kinds[row] = "code"
             continue
         if fence is not None:
             if kinds is not None:

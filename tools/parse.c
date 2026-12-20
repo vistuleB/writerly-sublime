@@ -34,7 +34,7 @@ int main(void) {
     while (!recover) {
         TSNode node = ts_tree_cursor_current_node(&cursor);
         const char *type = ts_node_type(node);
-        if (!strcmp(type, "invalid_indentation") || !strcmp(type, "unclosed_fence")) {
+        if (!strncmp(type, "invalid_", 8) || !strcmp(type, "unclosed_fence")) {
             recover = true;
             break;
         }

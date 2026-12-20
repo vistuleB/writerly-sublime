@@ -6,6 +6,10 @@ from lib.handles import Index, sites
 
 
 class HandleTests(unittest.TestCase):
+    def test_fence_metadata_and_code_are_not_references(self):
+        found = list(sites("sample.wly", "```Python 3.14&title=>>one\n>>two\n```\n>>three"))
+        self.assertEqual([s.name for s in found], ["three"])
+
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
